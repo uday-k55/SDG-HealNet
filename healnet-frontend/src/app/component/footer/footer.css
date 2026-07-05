@@ -1,0 +1,26 @@
+.text-muted-footer {
+      color: #94a3b8 !important;
+    }
+    .footer-links a {
+      color: #94a3b8;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+    }
+    .footer-links a:hover {
+      color: var(--primary) !important;
+      padding-left: 4px;
+    }
+    .social-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      background-color: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+      transition: all 0.3s;
+    }
+    .social-icon:hover {
+      background-color: var(--primary);
+      transform: translateY(-3px);
+    }

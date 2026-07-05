@@ -1,0 +1,6 @@
+.opacity-90 {
+      opacity: 0.9;
+    }
+    .hero-bg {
+      background: radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.08) 0%, rgba(15, 98, 254, 0.06) 100%);
+    }

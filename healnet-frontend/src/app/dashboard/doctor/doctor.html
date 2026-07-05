@@ -1,0 +1,383 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <!-- Navigation Panel -->
+    <div class="col-md-3 mb-4">
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="bg-primary p-4 text-white text-center">
+          <img *ngIf="profile" [src]="getDocPhoto(profile.profilePhoto)" alt="doctor profile" class="rounded-circle border border-2 border-white mb-2 shadow" width="80" height="80" style="object-fit: cover;">
+          <i *ngIf="!profile" class="bi bi-person-circle fs-1 text-white-50"></i>
+          <h5 class="fw-bold mb-0">Doctor Panel</h5>
+          <small class="text-white-50">HealNet Medical Staff</small>
+
+          <!-- Verification Badge -->
+          <div class="mt-3">
+            <span *ngIf="profile?.status === 'APPROVED'" class="badge bg-success py-2 px-3 rounded-pill">
+              <i class="bi bi-patch-check-fill me-1"></i> Verified
+            </span>
+            <span *ngIf="profile?.status === 'PENDING'" class="badge bg-warning text-dark py-2 px-3 rounded-pill">
+              <i class="bi bi-hourglass-split me-1"></i> Pending Verification
+            </span>
+            <span *ngIf="profile?.status === 'REJECTED'" class="badge bg-danger py-2 px-3 rounded-pill">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i> Rejected
+            </span>
+            <span *ngIf="!profile" class="badge bg-secondary py-2 px-3 rounded-pill">
+              Profile Incomplete
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush">
+            <button
+              class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3"
+              [class.active]="activeTab === 'appointments'"
+              (click)="activeTab = 'appointments'"
+            >
+              <i class="bi bi-calendar-event fs-5"></i>
+              <span>Consultations</span>
+              <span class="badge bg-danger rounded-pill ms-auto" *ngIf="appointments.length > 0">
+                {{ appointments.length }}
+              </span>
+            </button>
+
+            <button
+              class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3"
+              [class.active]="activeTab === 'profile'"
+              (click)="activeTab = 'profile'"
+            >
+              <i class="bi bi-person-vcard fs-5"></i>
+              <span>Professional Profile</span>
+            </button>
+
+            <button
+              class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3"
+              [class.active]="activeTab === 'prescriptions'"
+              (click)="activeTab = 'prescriptions'"
+            >
+              <i class="bi bi-file-earmark-medical fs-5"></i>
+              <span>Prescriptions Written</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Panel -->
+    <div class="col-md-9">
+
+      <!-- WARNING FOR PENDING STATUS -->
+      <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4 d-flex align-items-center gap-3" *ngIf="!profile || profile.status === 'PENDING'">
+        <i class="bi bi-shield-fill-exclamation text-warning fs-1"></i>
+        <div>
+          <h5 class="alert-heading fw-bold mb-1">Administrative Verification Required</h5>
+          <p class="mb-0 text-muted small" *ngIf="!profile">You must complete your professional profile fields below to request admin verification before you can consult patients.</p>
+          <p class="mb-0 text-muted small" *ngIf="profile?.status === 'PENDING'">Your details are submitted. You will be visible to patients and able to receive appointments once an administrator approves your profile.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-danger border-0 shadow-sm rounded-4 p-4 mb-4 d-flex align-items-center gap-3" *ngIf="profile?.status === 'REJECTED'">
+        <i class="bi bi-x-octagon-fill text-danger fs-1"></i>
+        <div>
+          <h5 class="alert-heading fw-bold mb-1">Verification Request Rejected</h5>
+          <p class="mb-0 text-muted small">Your verification application was rejected. Please review your professional details (e.g. license, credentials) and upload correct documentation to re-apply.</p>
+        </div>
+      </div>
+
+      <!-- TAB: APPOINTMENTS -->
+      <div *ngIf="activeTab === 'appointments'">
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-header bg-white border-0 py-3 d-flex align-items-center justify-content-between">
+            <h5 class="mb-0 fw-bold text-primary">Consultation Appointments</h5>
+            <button class="btn btn-sm btn-outline-primary" (click)="loadAppointments()">
+              <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" *ngIf="appointments.length > 0; else noAppts">
+               <table class="table table-hover align-middle mb-0">
+                 <thead class="table-light">
+                   <tr>
+                     <th class="ps-4">Patient Name</th>
+                     <th>Appointment Date & Time</th>
+                     <th>Consultation Fee</th>
+                     <th>Reason</th>
+                     <th>Payment Status</th>
+                     <th>Status</th>
+                     <th class="text-end pe-4">Actions</th>
+                   </tr>
+                 </thead>
+                 <tbody>
+                   <tr *ngFor="let appt of appointments">
+                     <td class="ps-4">
+                       <div class="d-flex align-items-center gap-2">
+                         <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">
+                           {{ appt.patient.firstName[0] }}
+                         </div>
+                         <div>
+                           <h6 class="mb-0 fw-bold">{{ appt.patient.firstName }} {{ appt.patient.lastName }}</h6>
+                           <small class="text-muted">{{ appt.patient.phone }}</small>
+                         </div>
+                       </div>
+                     </td>
+                     <td>
+                       <div class="fw-medium text-dark">{{ appt.appointmentTime | date:'medium' }}</div>
+                     </td>
+                     <td>
+                       <div class="fw-semibold text-dark">₹{{ appt.consultationFee || 500 }}</div>
+                     </td>
+                     <td>
+                       <div class="text-muted small text-truncate" style="max-width: 150px;">{{ appt.reason }}</div>
+                     </td>
+                     <td>
+                      <span class="badge"
+                            [class.bg-warning-subtle]="appt.paymentStatus==='PENDING'" [class.text-warning]="appt.paymentStatus==='PENDING'"
+                            [class.bg-success]="appt.paymentStatus==='PAID'" [class.text-white]="appt.paymentStatus==='PAID'"
+                            [class.bg-secondary-subtle]="appt.paymentStatus==='NOT_REQUIRED'" [class.text-secondary]="appt.paymentStatus==='NOT_REQUIRED'">
+                        {{ appt.paymentStatus }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" [class.bg-warning-subtle]="appt.status==='PENDING'" [class.text-warning]="appt.status==='PENDING'"
+                            [class.bg-info-subtle]="appt.status==='CONFIRMED'" [class.text-info]="appt.status==='CONFIRMED'"
+                            [class.bg-success-subtle]="appt.status==='COMPLETED'" [class.text-success]="appt.status==='COMPLETED'"
+                            [class.bg-danger-subtle]="appt.status==='CANCELLED' || appt.status==='REJECTED'" [class.text-danger]="appt.status==='CANCELLED' || appt.status==='REJECTED'">
+                        {{ appt.status }}
+                      </span>
+                    </td>
+                    <td class="text-end pe-4">
+                      <div class="d-flex gap-2 justify-content-end align-items-center" *ngIf="profile?.status === 'APPROVED'; else disabledNotice">
+                        <!-- Pending Accept/Reject -->
+                        <button *ngIf="appt.status === 'PENDING'" class="btn btn-sm btn-success px-3" (click)="acceptAppointment(appt.id)">
+                          <i class="bi bi-check-lg"></i> Accept
+                        </button>
+                        <button *ngIf="appt.status === 'PENDING'" class="btn btn-sm btn-outline-danger" (click)="rejectAppointment(appt.id)">
+                          <i class="bi bi-x-lg"></i> Reject
+                        </button>
+
+                        <!-- Confirmed & Awaiting Payment -->
+                        <span *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PENDING'" class="text-warning small d-inline-flex align-items-center gap-1">
+                          <i class="bi bi-hourglass-split"></i> Awaiting Payment
+                        </span>
+
+                        <!-- Confirmed & Paid -->
+                        <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" (click)="joinCall(appt.id)">
+                          <i class="bi bi-camera-video-fill"></i> Join Call
+                        </button>
+                        <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-warning d-inline-flex align-items-center gap-1" (click)="openPrescriptionForm(appt)">
+                          <i class="bi bi-file-earmark-plus"></i> Complete & Prescribe
+                        </button>
+
+                        <!-- Rejected -->
+                        <span *ngIf="appt.status === 'REJECTED'" class="text-danger small d-inline-flex align-items-center gap-1">
+                          <i class="bi bi-x-circle-fill"></i> Rejected
+                        </span>
+
+                        <!-- Completed -->
+                        <span *ngIf="appt.status === 'COMPLETED'" class="text-success small d-inline-flex align-items-center gap-1">
+                          <i class="bi bi-check-circle-fill"></i> Consulted
+                        </span>
+
+                        <!-- Cancelled -->
+                        <span *ngIf="appt.status === 'CANCELLED'" class="text-muted small">Cancelled</span>
+                      </div>
+                      <ng-template #disabledNotice>
+                        <small class="text-muted">Awaiting Approval</small>
+                      </ng-template>
+                    </td>
+                   </tr>
+                 </tbody>
+               </table>
+             </div>
+            <ng-template #noAppts>
+              <div class="p-5 text-center text-muted">
+                <i class="bi bi-calendar2-x fs-1"></i>
+                <h5 class="mt-3 fw-bold">No consultations found</h5>
+                <p class="mb-0">You don't have any consultation bookings scheduled yet.</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PROFILE MANAGEMENT -->
+      <div *ngIf="activeTab === 'profile'">
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0 fw-bold text-primary">Professional Information Form</h5>
+          </div>
+          <div class="card-body p-4">
+            <form (ngSubmit)="saveProfile()">
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">Medical Specialization</label>
+                  <input type="text" class="form-control py-2" placeholder="e.g. Cardiologist, Pediatrician" [(ngModel)]="specialization" name="specialization" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label fw-semibold">Qualifications & Degrees</label>
+                  <input type="text" class="form-control py-2" placeholder="e.g. MBBS, MD" [(ngModel)]="qualification" name="qualification" required>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-semibold">Years of Experience</label>
+                  <input type="number" class="form-control py-2" placeholder="e.g. 5, 10" [(ngModel)]="experience" name="experience" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-semibold">Consultation Fee (INR)</label>
+                  <input type="number" class="form-control py-2" placeholder="e.g. 500, 1000" [(ngModel)]="consultationFee" name="consultationFee" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label fw-semibold">Medical License Number</label>
+                  <input type="text" class="form-control py-2" placeholder="State/National License ID" [(ngModel)]="medicalLicenseNumber" name="medicalLicenseNumber" required>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Current Hospital/Clinic Affiliation</label>
+                <input type="text" class="form-control py-2" placeholder="e.g. City General Hospital" [(ngModel)]="hospitalClinic" name="hospitalClinic" required>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-4">
+                  <label class="form-label fw-semibold">Profile Photo</label>
+                  <input type="file" class="form-control" (change)="onPhotoSelected($event)" accept="image/*">
+                  <div *ngIf="profilePhotoPath" class="mt-2">
+                    <img [src]="getDocPhoto(profilePhotoPath)" alt="profile preview" class="rounded border shadow-sm" width="100" height="100" style="object-fit: cover;">
+                  </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                  <label class="form-label fw-semibold">Medical Certificate Document (PDF/Image)</label>
+                  <input type="file" class="form-control" (change)="onCertificateSelected($event)" accept=".pdf,image/*">
+                  <div *ngIf="certificatePath" class="mt-2 text-success small">
+                    <i class="bi bi-file-earmark-check-fill"></i> Document uploaded successfully!
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-end">
+                <button type="submit" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold" [disabled]="isSubmitting">
+                  <i class="bi bi-send-fill me-1"></i> {{ isSubmitting ? 'Saving...' : 'Submit Profile details' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PRESCRIPTIONS HISTORICAL RECORD -->
+      <div *ngIf="activeTab === 'prescriptions'">
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-header bg-white border-0 py-3">
+            <h5 class="mb-0 fw-bold text-primary">Issued Prescriptions History</h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" *ngIf="prescriptions.length > 0; else noPres">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-4">Patient Name</th>
+                    <th>Date Created</th>
+                    <th>Symptoms</th>
+                    <th>Diagnosis</th>
+                    <th>Medicines Prescribed</th>
+                    <th>Instructions</th>
+                    <th class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let pres of prescriptions">
+                    <td class="ps-4">
+                      <h6 class="mb-0 fw-bold">{{ pres.patient.firstName }} {{ pres.patient.lastName }}</h6>
+                    </td>
+                    <td>
+                      <small class="text-muted">{{ pres.createdDate | date:'mediumDate' }}</small>
+                    </td>
+                    <td>
+                      <div class="text-muted small text-truncate" style="max-width: 150px;">{{ pres.symptoms }}</div>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark text-truncate" style="max-width: 150px;">{{ pres.diagnosis }}</span>
+                    </td>
+                    <td>
+                      <div class="fw-semibold small text-primary text-truncate" style="max-width: 180px;">{{ pres.medicines }}</div>
+                    </td>
+                    <td>
+                      <div class="text-muted small text-truncate" style="max-width: 150px;">{{ pres.instructions }}</div>
+                    </td>
+                    <td class="text-end pe-4">
+                      <div class="d-flex gap-2 justify-content-end">
+                        <button class="btn btn-sm btn-outline-success rounded-pill px-3" (click)="downloadPrescription(pres)">
+                          <i class="bi bi-download"></i> Download
+                        </button>
+                        <button class="btn btn-sm btn-outline-info rounded-pill px-3" (click)="openChat(pres.id)">
+                          <i class="bi bi-chat-dots-fill"></i> Chat with Patient
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noPres>
+              <div class="p-5 text-center text-muted">
+                <i class="bi bi-receipt-cutoff fs-1"></i>
+                <h5 class="mt-3 fw-bold">No prescriptions written</h5>
+                <p class="mb-0">You have not recorded any prescription history yet.</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODAL POPUP FOR PRESCRIPTION CREATION -->
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" *ngIf="showPrescriptionModal">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header bg-primary text-white border-0 py-3">
+        <h5 class="modal-title fw-bold">Consultation Report & Prescription</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closePrescriptionForm()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="mb-3 p-3 bg-light rounded border-start border-primary border-3">
+          <span class="text-muted small d-block">PATIENT DETAILS</span>
+          <strong class="text-dark">{{ selectedApptPatientName }}</strong>
+        </div>
+
+        <form (ngSubmit)="submitPrescription()">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Patient Symptoms</label>
+            <textarea class="form-control" rows="2" placeholder="e.g. Fever, persistent cough, fatigue" [(ngModel)]="symptoms" name="symptoms" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Medical Diagnosis</label>
+            <textarea class="form-control" rows="2" placeholder="e.g. Mild viral upper respiratory infection" [(ngModel)]="diagnosis" name="diagnosis" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Medicines & Dosages</label>
+            <textarea class="form-control" rows="3" placeholder="e.g. Paracetamol 500mg - 3 times a day for 3 days" [(ngModel)]="medicines" name="medicines" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Special Instructions (Optional)</label>
+            <textarea class="form-control" rows="2" placeholder="e.g. Bed rest, drink plenty of fluids. Follow-up if symptoms persist." [(ngModel)]="instructions" name="instructions"></textarea>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+            <button type="button" class="btn btn-light px-4 rounded-pill" (click)="closePrescriptionForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary px-4 rounded-pill" [disabled]="isSubmittingPrescription">
+              <i class="bi bi-file-earmark-check-fill me-1"></i> {{ isSubmittingPrescription ? 'Completing...' : 'Submit & Complete' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

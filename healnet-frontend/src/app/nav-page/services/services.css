@@ -1,0 +1,105 @@
+/* Header Section */
+.bg-primary {
+    background: linear-gradient(135deg, #0d6efd, #2563eb) !important;
+}
+
+.bg-primary h1 {
+    font-weight: 700;
+}
+
+.bg-primary p {
+    opacity: 0.9;
+}
+
+/* Service Cards */
+.service-card {
+    border: none;
+    border-radius: 18px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    background: #fff;
+}
+
+.service-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 30px rgba(13, 110, 253, 0.15);
+}
+
+/* Icons */
+.service-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    font-size: 2.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.text-primary .service-icon,
+.service-icon.text-primary {
+    background: rgba(13, 110, 253, 0.1);
+}
+
+.service-icon.text-success {
+    background: rgba(25, 135, 84, 0.1);
+}
+
+.service-icon.text-danger {
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.service-icon.text-warning {
+    background: rgba(255, 193, 7, 0.15);
+}
+
+.service-icon.text-info {
+    background: rgba(13, 202, 240, 0.15);
+}
+
+.service-icon.text-secondary {
+    background: rgba(108, 117, 125, 0.15);
+}
+
+/* Text */
+.service-card h4 {
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #212529;
+}
+
+.service-card p {
+    color: #6c757d;
+    line-height: 1.6;
+}
+
+/* Buttons */
+.service-card .btn {
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: 500;
+}
+
+/* Section Spacing */
+section {
+    overflow: hidden;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+
+    .bg-primary h1 {
+        font-size: 2rem;
+    }
+
+    .service-card {
+        margin-bottom: 15px;
+    }
+
+    .service-icon {
+        width: 70px;
+        height: 70px;
+        font-size: 2rem;
+    }
+}
