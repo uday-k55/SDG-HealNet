@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/users/register",
                     "/api/users/login",
+                    "/api/doctors/approved",
                     "/uploads/**"
                 ).permitAll()
                 .anyRequest().authenticated()

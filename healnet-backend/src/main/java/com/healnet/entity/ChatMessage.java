@@ -14,7 +14,11 @@ public class ChatMessage {
     private Long id;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "prescription_id", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "appointment_id", referencedColumnName = "id", nullable = true)
+    private Appointment appointment;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "prescription_id", referencedColumnName = "id", nullable = true)
     private Prescription prescription;
 
     @ManyToOne(fetch = FetchType.EAGER)

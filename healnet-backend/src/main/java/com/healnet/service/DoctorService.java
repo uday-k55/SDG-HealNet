@@ -37,6 +37,10 @@ public class DoctorService {
             profile.setUser(user);
         }
 
+        if (profile.getActiveStatus() == com.healnet.entity.DoctorStatus.BLACKLISTED) {
+            throw new RuntimeException("Account is blacklisted by administrator");
+        }
+
         profile.setQualification(request.getQualification());
         profile.setSpecialization(request.getSpecialization());
         profile.setExperience(request.getExperience());
@@ -59,8 +63,12 @@ public class DoctorService {
     public DoctorProfile getProfileByEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        return doctorProfileRepository.findByUser(user)
+        DoctorProfile profile = doctorProfileRepository.findByUser(user)
                 .orElseThrow(() -> new RuntimeException("Profile not found"));
+        if (profile.getActiveStatus() == com.healnet.entity.DoctorStatus.BLACKLISTED) {
+            throw new RuntimeException("Account is blacklisted by administrator");
+        }
+        return profile;
     }
 
     public List<DoctorProfile> getPendingDoctors() {
@@ -68,7 +76,23 @@ public class DoctorService {
     }
 
     public List<DoctorProfile> getApprovedDoctors() {
-        return doctorProfileRepository.findByStatus(VerificationStatus.APPROVED);
+        return doctorProfileRepository.findByStatusAndActiveStatus(VerificationStatus.APPROVED, com.healnet.entity.DoctorStatus.ACTIVE);
+    }
+
+    public List<DoctorProfile> getAllDoctors() {
+        List<DoctorProfile> profiles = doctorProfileRepository.findAll();
+        List<User> doctorUsers = userRepository.findByRole(com.healnet.entity.Role.DOCTOR);
+        for (User dUser : doctorUsers) {
+            boolean exists = profiles.stream().anyMatch(p -> p.getUser() != null && p.getUser().getId().equals(dUser.getId()));
+            if (!exists) {
+                DoctorProfile emptyProfile = new DoctorProfile();
+                emptyProfile.setUser(dUser);
+                emptyProfile.setStatus(VerificationStatus.PENDING);
+                emptyProfile.setActiveStatus(com.healnet.entity.DoctorStatus.ACTIVE);
+                profiles.add(emptyProfile);
+            }
+        }
+        return profiles;
     }
 
     public DoctorProfile verifyDoctor(Long doctorProfileId, String statusStr) {
@@ -79,5 +103,42 @@ public class DoctorService {
         profile.setStatus(status);
 
         return doctorProfileRepository.save(profile);
+    }
+
+    public DoctorProfile updateActiveStatus(Long doctorProfileId, com.healnet.entity.DoctorStatus activeStatus) {
+        Optional<DoctorProfile> profileOpt = doctorProfileRepository.findById(doctorProfileId);
+        DoctorProfile profile;
+        if (profileOpt.isPresent()) {
+            profile = profileOpt.get();
+        } else {
+            // Find by userId if doctorProfileId was user id
+            User user = userRepository.findById(doctorProfileId)
+                    .orElseThrow(() -> new RuntimeException("Doctor not found"));
+            profile = doctorProfileRepository.findByUser(user)
+                    .orElseGet(() -> {
+                        DoctorProfile p = new DoctorProfile();
+                        p.setUser(user);
+                        return p;
+                    });
+        }
+        profile.setActiveStatus(activeStatus);
+        return doctorProfileRepository.save(profile);
+    }
+
+    public void deleteDoctorProfile(Long doctorProfileId) {
+        Optional<DoctorProfile> profileOpt = doctorProfileRepository.findById(doctorProfileId);
+        if (profileOpt.isPresent()) {
+            DoctorProfile profile = profileOpt.get();
+            User user = profile.getUser();
+            doctorProfileRepository.delete(profile);
+            if (user != null) {
+                userRepository.delete(user);
+            }
+        } else {
+            User user = userRepository.findById(doctorProfileId)
+                    .orElseThrow(() -> new RuntimeException("Doctor not found"));
+            doctorProfileRepository.findByUser(user).ifPresent(p -> doctorProfileRepository.delete(p));
+            userRepository.delete(user);
+        }
     }
 }

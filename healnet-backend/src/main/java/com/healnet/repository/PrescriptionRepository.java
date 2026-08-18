@@ -7,4 +7,5 @@ import java.util.List;
 public interface PrescriptionRepository extends JpaRepository<Prescription, Long> {
     List<Prescription> findByPatientEmailOrderByCreatedDateDesc(String patientEmail);
     List<Prescription> findByDoctorEmailOrderByCreatedDateDesc(String doctorEmail);
+    java.util.Optional<Prescription> findByAppointmentId(Long appointmentId);
 }

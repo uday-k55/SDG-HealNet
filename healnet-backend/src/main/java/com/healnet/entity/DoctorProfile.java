@@ -37,4 +37,8 @@ public class DoctorProfile {
 
     @Enumerated(EnumType.STRING)
     private VerificationStatus status = VerificationStatus.PENDING;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "active_status")
+    private DoctorStatus activeStatus = DoctorStatus.ACTIVE;
 }

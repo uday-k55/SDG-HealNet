@@ -37,8 +37,8 @@ public class AppointmentService {
         DoctorProfile doctorProfile = doctorProfileRepository.findByUser(doctor)
                 .orElseThrow(() -> new RuntimeException("Doctor profile not found"));
 
-        if (doctorProfile.getStatus() != VerificationStatus.APPROVED) {
-            throw new RuntimeException("This doctor is not approved to take consultations yet");
+        if (doctorProfile.getStatus() != VerificationStatus.APPROVED || doctorProfile.getActiveStatus() == com.healnet.entity.DoctorStatus.BLACKLISTED) {
+            throw new RuntimeException("This doctor is not available to take consultations");
         }
 
         Appointment appointment = new Appointment();
@@ -57,6 +57,12 @@ public class AppointmentService {
     }
 
     public List<Appointment> getDoctorAppointments(String doctorEmail) {
+        User doctor = userRepository.findByEmail(doctorEmail)
+                .orElseThrow(() -> new RuntimeException("Doctor not found"));
+        DoctorProfile doctorProfile = doctorProfileRepository.findByUser(doctor).orElse(null);
+        if (doctorProfile != null && doctorProfile.getActiveStatus() == com.healnet.entity.DoctorStatus.BLACKLISTED) {
+            throw new RuntimeException("Account blacklisted by administrator");
+        }
         return appointmentRepository.findByDoctorEmailOrderByAppointmentTimeDesc(doctorEmail);
     }
 

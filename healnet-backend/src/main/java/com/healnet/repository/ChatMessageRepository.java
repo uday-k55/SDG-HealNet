@@ -8,4 +8,6 @@ import java.util.List;
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, Long> {
     List<ChatMessage> findByPrescriptionIdOrderBySentAtAsc(Long prescriptionId);
     List<ChatMessage> findByPrescriptionIdAndSentAtAfterOrderBySentAtAsc(Long prescriptionId, LocalDateTime after);
+    List<ChatMessage> findByAppointmentIdOrderBySentAtAsc(Long appointmentId);
+    List<ChatMessage> findByAppointmentIdAndSentAtAfterOrderBySentAtAsc(Long appointmentId, LocalDateTime after);
 }

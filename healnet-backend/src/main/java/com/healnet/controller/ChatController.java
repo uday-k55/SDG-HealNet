@@ -19,40 +19,69 @@ public class ChatController {
     @Autowired
     private ChatService chatService;
 
-    @PostMapping("/{prescriptionId}")
+    @PostMapping("/{appointmentId}")
     public ResponseEntity<?> sendMessage(
             Principal principal,
-            @PathVariable Long prescriptionId,
+            @PathVariable Long appointmentId,
             @RequestBody ChatMessageRequest request) {
         try {
-            ChatMessage message = chatService.sendMessage(principal.getName(), prescriptionId, request.getContent());
-            return ResponseEntity.ok(message);
+            try {
+                ChatMessage message = chatService.sendMessageByAppointment(principal.getName(), appointmentId, request.getContent());
+                return ResponseEntity.ok(message);
+            } catch (RuntimeException e) {
+                if (e.getMessage() != null && e.getMessage().contains("Appointment not found")) {
+                    ChatMessage message = chatService.sendMessage(principal.getName(), appointmentId, request.getContent());
+                    return ResponseEntity.ok(message);
+                }
+                throw e;
+            }
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    @GetMapping("/{prescriptionId}")
+    @GetMapping("/{appointmentId}")
     public ResponseEntity<?> getMessages(
             Principal principal,
-            @PathVariable Long prescriptionId) {
+            @PathVariable Long appointmentId) {
         try {
-            List<ChatMessage> messages = chatService.getMessages(principal.getName(), prescriptionId);
-            return ResponseEntity.ok(messages);
+            try {
+                List<ChatMessage> messages = chatService.getMessagesByAppointment(principal.getName(), appointmentId);
+                return ResponseEntity.ok(messages);
+            } catch (RuntimeException e) {
+                if (e.getMessage() != null && e.getMessage().contains("Appointment not found")) {
+                    List<ChatMessage> messages = chatService.getMessages(principal.getName(), appointmentId);
+                    return ResponseEntity.ok(messages);
+                }
+                throw e;
+            }
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
-    @GetMapping("/{prescriptionId}/new")
+    @GetMapping("/{appointmentId}/new")
     public ResponseEntity<?> getNewMessages(
             Principal principal,
-            @PathVariable Long prescriptionId,
+            @PathVariable Long appointmentId,
             @RequestParam String after) {
         try {
-            LocalDateTime afterTime = LocalDateTime.parse(after);
-            List<ChatMessage> messages = chatService.getNewMessages(principal.getName(), prescriptionId, afterTime);
-            return ResponseEntity.ok(messages);
+            LocalDateTime afterTime;
+            try {
+                afterTime = LocalDateTime.parse(after);
+            } catch (Exception parseEx) {
+                afterTime = java.time.ZonedDateTime.parse(after).toLocalDateTime();
+            }
+            try {
+                List<ChatMessage> messages = chatService.getNewMessagesByAppointment(principal.getName(), appointmentId, afterTime);
+                return ResponseEntity.ok(messages);
+            } catch (RuntimeException e) {
+                if (e.getMessage() != null && e.getMessage().contains("Appointment not found")) {
+                    List<ChatMessage> messages = chatService.getNewMessages(principal.getName(), appointmentId, afterTime);
+                    return ResponseEntity.ok(messages);
+                }
+                throw e;
+            }
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

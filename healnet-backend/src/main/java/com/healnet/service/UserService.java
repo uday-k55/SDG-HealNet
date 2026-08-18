@@ -54,8 +54,22 @@ public class UserService {
         String token = jwtService.generateToken(user.getEmail());
         return new LoginResponse(
             token,
-        user.getRole().name(),
-        user.getFirstName()
-    );
+            user.getRole().name(),
+            user.getFirstName()
+        );
+    }
+
+    @Autowired
+    private com.healnet.repository.DoctorProfileRepository doctorProfileRepository;
+
+    public java.util.List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    public void deleteUser(Long userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        doctorProfileRepository.findByUser(user).ifPresent(p -> doctorProfileRepository.delete(p));
+        userRepository.delete(user);
     }
 }

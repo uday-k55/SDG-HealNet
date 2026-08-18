@@ -11,4 +11,6 @@ public interface DoctorProfileRepository extends JpaRepository<DoctorProfile, Lo
     Optional<DoctorProfile> findByUser(User user);
     Optional<DoctorProfile> findByUserId(Long userId);
     List<DoctorProfile> findByStatus(VerificationStatus status);
+    List<DoctorProfile> findByStatusAndActiveStatus(VerificationStatus status, com.healnet.entity.DoctorStatus activeStatus);
+    long countByStatus(VerificationStatus status);
 }
