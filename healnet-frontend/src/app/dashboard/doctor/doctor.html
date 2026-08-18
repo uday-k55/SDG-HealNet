@@ -163,6 +163,9 @@
                         <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" (click)="joinCall(appt.id)">
                           <i class="bi bi-camera-video-fill"></i> Join Call
                         </button>
+                        <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1" (click)="openChatByAppointment(appt.id)">
+                          <i class="bi bi-chat-dots-fill"></i> Chat
+                        </button>
                         <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-warning d-inline-flex align-items-center gap-1" (click)="openPrescriptionForm(appt)">
                           <i class="bi bi-file-earmark-plus"></i> Complete & Prescribe
                         </button>

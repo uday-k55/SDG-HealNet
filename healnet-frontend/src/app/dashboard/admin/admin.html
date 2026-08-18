@@ -23,11 +23,25 @@
             </button>
             <button
               class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3"
-              [class.active]="activeTab === 'approved'"
-              (click)="activeTab = 'approved'"
+              [class.active]="activeTab === 'patients'"
+              (click)="activeTab = 'patients'"
             >
               <i class="bi bi-people-fill fs-5"></i>
-              <span>Approved Doctors</span>
+              <span>Patient Management</span>
+              <span class="badge bg-primary rounded-pill ms-auto" *ngIf="patients.length > 0">
+                {{ patients.length }}
+              </span>
+            </button>
+            <button
+              class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3"
+              [class.active]="activeTab === 'doctors'"
+              (click)="activeTab = 'doctors'"
+            >
+              <i class="bi bi-hospital-fill fs-5"></i>
+              <span>Doctor's Management</span>
+              <span class="badge bg-success rounded-pill ms-auto" *ngIf="doctorList.length > 0">
+                {{ doctorList.length }}
+              </span>
             </button>
             <button
               class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3"
@@ -48,11 +62,14 @@
       <div class="card shadow-sm border-0 rounded-4 p-4 mb-4 bg-white d-flex flex-row justify-content-between align-items-center">
         <div>
           <h2 class="fw-bold text-dark mb-1">Welcome back, Admin</h2>
-          <p class="text-muted mb-0">Manage professional verifications and platform analytics.</p>
+          <p class="text-muted mb-0">Manage professional verifications, patient records, and platform analytics.</p>
         </div>
         <div class="text-end">
+          <button class="btn btn-sm btn-outline-primary rounded-pill me-2" (click)="loadData()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
           <span class="badge bg-light text-primary border border-primary px-3 py-2 rounded-pill">
-            <i class="bi bi-clock-history me-1"></i> Live Portal
+            <i class="bi bi-clock-history me-1"></i> Live Database
           </span>
         </div>
       </div>
@@ -83,9 +100,9 @@
                       <div class="d-flex align-items-center gap-3">
                         <img [src]="getDocPhoto(doc.profilePhoto)" alt="profile" class="rounded-circle border" width="48" height="48" style="object-fit: cover;">
                         <div>
-                          <h6 class="mb-0 fw-bold">{{ doc.user.firstName }} {{ doc.user.lastName }}</h6>
+                          <h6 class="mb-0 fw-bold">{{ doc.user?.firstName }} {{ doc.user?.lastName }}</h6>
                           <small class="text-primary fw-medium">{{ doc.specialization }}</small><br>
-                          <small class="text-muted">{{ doc.user.email }}</small>
+                          <small class="text-muted">{{ doc.user?.email }}</small>
                         </div>
                       </div>
                     </td>
@@ -128,60 +145,148 @@
         </div>
       </div>
 
-      <!-- Tab Content: Approved Doctors -->
-      <div *ngIf="activeTab === 'approved'">
+      <!-- Tab Content: Patient Management -->
+      <div *ngIf="activeTab === 'patients'">
         <div class="card shadow-sm border-0 rounded-4">
           <div class="card-header bg-white border-0 py-3 d-flex align-items-center justify-content-between">
-            <h5 class="mb-0 fw-bold text-success">Approved Medical Professionals</h5>
-            <span class="badge bg-success">{{ approvedDoctors.length }} Verified</span>
+            <h5 class="mb-0 fw-bold text-primary">Patient Management</h5>
+            <span class="badge bg-primary">{{ patients.length }} Patients Registered</span>
           </div>
           <div class="card-body p-0">
-            <div class="table-responsive" *ngIf="approvedDoctors.length > 0; else noApproved">
+            <div class="table-responsive" *ngIf="patients.length > 0; else noPatients">
               <table class="table table-hover align-middle mb-0">
                 <thead class="table-light text-secondary">
                   <tr>
-                    <th class="ps-4">Doctor Details</th>
-                    <th>License Number</th>
-                    <th>Experience</th>
-                    <th>Hospital/Clinic</th>
-                    <th>Status</th>
+                    <th class="ps-4">Patient ID</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th class="text-end pe-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let doc of approvedDoctors">
-                    <td class="ps-4">
-                      <div class="d-flex align-items-center gap-3">
-                        <img [src]="getDocPhoto(doc.profilePhoto)" alt="profile" class="rounded-circle border" width="48" height="48" style="object-fit: cover;">
-                        <div>
-                          <h6 class="mb-0 fw-bold">Dr. {{ doc.user.firstName }} {{ doc.user.lastName }}</h6>
-                          <small class="text-primary fw-medium">{{ doc.specialization }} ({{ doc.qualification }})</small><br>
-                          <small class="text-muted">{{ doc.user.email }}</small>
-                        </div>
+                  <tr *ngFor="let p of patients">
+                    <td class="ps-4 font-monospace fw-bold text-muted">#{{ p.id }}</td>
+                    <td>
+                      <div class="fw-bold text-dark">{{ p.firstName }} {{ p.lastName }}</div>
+                    </td>
+                    <td>
+                      <div class="text-muted small">{{ p.email }}</div>
+                    </td>
+                    <td>
+                      <div class="text-muted small">{{ p.phone || 'N/A' }}</div>
+                    </td>
+                    <td>
+                      <span class="badge bg-primary">PATIENT</span>
+                    </td>
+                    <td class="text-end pe-4">
+                      <div class="d-flex gap-2 justify-content-end">
+                        <button class="btn btn-sm btn-outline-info" (click)="viewUser(p)">
+                          <i class="bi bi-eye-fill"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" (click)="deleteUser(p)">
+                          <i class="bi bi-trash-fill"></i> Delete
+                        </button>
                       </div>
-                    </td>
-                    <td>
-                      <span class="badge bg-secondary font-monospace">{{ doc.medicalLicenseNumber }}</span>
-                    </td>
-                    <td>
-                      <span class="fw-medium text-dark">{{ doc.experience }} years</span>
-                    </td>
-                    <td>
-                      <div class="text-muted small">{{ doc.hospitalClinic }}</div>
-                    </td>
-                    <td>
-                      <span class="badge bg-success-subtle text-success px-2.5 py-1.5 rounded">
-                        <i class="bi bi-patch-check-fill me-1"></i> Approved
-                      </span>
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <ng-template #noApproved>
+            <ng-template #noPatients>
               <div class="p-5 text-center text-muted">
                 <i class="bi bi-people fs-1"></i>
-                <h5 class="mt-3 fw-bold">No approved doctors</h5>
-                <p class="mb-0">There are no approved doctors registered on the platform yet.</p>
+                <h5 class="mt-3 fw-bold">No patients found</h5>
+                <p class="mb-0">There are no patient user records in the database.</p>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Doctor's Management -->
+      <div *ngIf="activeTab === 'doctors'">
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-header bg-white border-0 py-3 d-flex align-items-center justify-content-between">
+            <h5 class="mb-0 fw-bold text-success">Doctor's Management</h5>
+            <span class="badge bg-success">{{ doctorList.length }} Registered Doctors</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" *ngIf="doctorList.length > 0; else noDoctors">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light text-secondary">
+                  <tr>
+                    <th class="ps-4">Doctor Details</th>
+                    <th>Specialty</th>
+                    <th>License No.</th>
+                    <th>Verification</th>
+                    <th>Active Status</th>
+                    <th class="text-end pe-4">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let doc of doctorList">
+                    <td class="ps-4">
+                      <div class="d-flex align-items-center gap-3">
+                        <img [src]="getDocPhoto(doc.profilePhoto)" alt="profile" class="rounded-circle border" width="44" height="44" style="object-fit: cover;">
+                        <div>
+                          <h6 class="mb-0 fw-bold">Dr. {{ doc.user?.firstName }} {{ doc.user?.lastName }}</h6>
+                          <small class="text-muted">{{ doc.user?.email }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="fw-medium text-dark small">{{ doc.specialization || 'N/A' }}</span>
+                    </td>
+                    <td>
+                      <span class="badge bg-light text-dark font-monospace border">{{ doc.medicalLicenseNumber || 'N/A' }}</span>
+                    </td>
+                    <td>
+                      <span class="badge" 
+                            [class.bg-warning-subtle]="doc.status === 'PENDING'" [class.text-warning]="doc.status === 'PENDING'"
+                            [class.bg-success-subtle]="doc.status === 'APPROVED'" [class.text-success]="doc.status === 'APPROVED'"
+                            [class.bg-danger-subtle]="doc.status === 'REJECTED'" [class.text-danger]="doc.status === 'REJECTED'">
+                        {{ doc.status || 'PENDING' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="badge" 
+                            [class.bg-success]="doc.activeStatus !== 'BLACKLISTED'" 
+                            [class.bg-danger]="doc.activeStatus === 'BLACKLISTED'">
+                        <i class="bi" [class.bi-check-circle-fill]="doc.activeStatus !== 'BLACKLISTED'" [class.bi-slash-circle-fill]="doc.activeStatus === 'BLACKLISTED'"></i>
+                        {{ doc.activeStatus === 'BLACKLISTED' ? 'BLACKLISTED' : 'ACTIVE' }}
+                      </span>
+                    </td>
+                    <td class="text-end pe-4">
+                      <div class="d-flex gap-2 justify-content-end">
+                        <button class="btn btn-sm btn-outline-info" (click)="viewDoctor(doc)">
+                          <i class="bi bi-eye-fill"></i> View
+                        </button>
+                        
+                        <!-- Blacklist / Unblacklist -->
+                        <button *ngIf="doc.activeStatus !== 'BLACKLISTED'" class="btn btn-sm btn-outline-warning text-dark" (click)="blacklistDoctor(doc)">
+                          <i class="bi bi-slash-circle"></i> Blacklist
+                        </button>
+                        <button *ngIf="doc.activeStatus === 'BLACKLISTED'" class="btn btn-sm btn-outline-success" (click)="unblacklistDoctor(doc)">
+                          <i class="bi bi-check-circle"></i> Unblacklist
+                        </button>
+
+                        <!-- Delete -->
+                        <button class="btn btn-sm btn-outline-danger" (click)="deleteDoctor(doc)">
+                          <i class="bi bi-trash-fill"></i> Delete
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-template #noDoctors>
+              <div class="p-5 text-center text-muted">
+                <i class="bi bi-people fs-1"></i>
+                <h5 class="mt-3 fw-bold">No doctors registered</h5>
+                <p class="mb-0">There are no doctor profiles in the database.</p>
               </div>
             </ng-template>
           </div>
@@ -195,13 +300,13 @@
             <div class="card shadow-sm border-0 rounded-4 bg-gradient bg-primary text-white p-4">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <h6 class="text-white-50 text-uppercase fw-bold">Total Doctors</h6>
-                  <h1 class="display-4 fw-bold mb-0">{{ stats.totalDoctors }}</h1>
+                  <h6 class="text-white-50 text-uppercase fw-bold">Total Users</h6>
+                  <h1 class="display-4 fw-bold mb-0">{{ stats.totalUsers }}</h1>
                 </div>
                 <i class="bi bi-people-fill display-3 opacity-25"></i>
               </div>
               <div class="mt-3 pt-3 border-top border-white-10 text-white-50 small">
-                Verified: {{ approvedDoctors.length }} | Pending: {{ pendingDoctors.length }}
+                Live count from MySQL `users` table
               </div>
             </div>
           </div>
@@ -210,13 +315,13 @@
             <div class="card shadow-sm border-0 rounded-4 bg-gradient bg-info text-white p-4">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <h6 class="text-white-50 text-uppercase fw-bold">Total Patients</h6>
-                  <h1 class="display-4 fw-bold mb-0">{{ stats.totalPatients }}</h1>
+                  <h6 class="text-white-50 text-uppercase fw-bold">Total Doctors</h6>
+                  <h1 class="display-4 fw-bold mb-0">{{ stats.totalDoctors }}</h1>
                 </div>
-                <i class="bi bi-heart-pulse-fill display-3 opacity-25"></i>
+                <i class="bi bi-hospital-fill display-3 opacity-25"></i>
               </div>
               <div class="mt-3 pt-3 border-top border-white-10 text-white-50 small">
-                Active clinical records on platform
+                Live count from MySQL `doctor_profiles` table
               </div>
             </div>
           </div>
@@ -225,13 +330,13 @@
             <div class="card shadow-sm border-0 rounded-4 bg-gradient bg-success text-white p-4">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <h6 class="text-white-50 text-uppercase fw-bold">Appointments Scheduled</h6>
+                  <h6 class="text-white-50 text-uppercase fw-bold">Total Appointments</h6>
                   <h1 class="display-4 fw-bold mb-0">{{ stats.totalAppointments }}</h1>
                 </div>
                 <i class="bi bi-calendar2-check-fill display-3 opacity-25"></i>
               </div>
               <div class="mt-3 pt-3 border-top border-white-10 text-white-50 small">
-                Total consultations booked on platform
+                Live count from MySQL `appointments` table
               </div>
             </div>
           </div>
@@ -240,19 +345,182 @@
             <div class="card shadow-sm border-0 rounded-4 bg-gradient bg-warning text-dark p-4">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <h6 class="text-dark-50 text-uppercase fw-bold">Pending Approval</h6>
-                  <h1 class="display-4 fw-bold mb-0 text-dark">{{ stats.pendingApprovals }}</h1>
+                  <h6 class="text-dark-50 text-uppercase fw-bold">Total Payments</h6>
+                  <h1 class="display-4 fw-bold mb-0 text-dark">{{ stats.totalPayments }}</h1>
                 </div>
-                <i class="bi bi-hourglass-split display-3 opacity-25"></i>
+                <i class="bi bi-credit-card-fill display-3 opacity-25"></i>
               </div>
               <div class="mt-3 pt-3 border-top border-dark-10 text-dark-50 small">
-                Profiles awaiting administrative verification
+                Live count from MySQL `payments` table
               </div>
             </div>
           </div>
         </div>
       </div>
 
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View Patient Modal -->
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" *ngIf="showUserModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header bg-primary text-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <h5 class="modal-title fw-bold"><i class="bi bi-person-badge me-2"></i> Patient Profile Details</h5>
+        <button type="button" class="btn-close btn-close-white ms-0" (click)="closeUserModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="list-group list-group-flush rounded-3 border">
+          <div class="list-group-item d-flex justify-content-between py-3">
+            <span class="text-muted small">Patient ID</span>
+            <strong class="font-monospace">#{{ selectedUser?.id }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-3">
+            <span class="text-muted small">First Name</span>
+            <strong>{{ selectedUser?.firstName }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-3">
+            <span class="text-muted small">Last Name</span>
+            <strong>{{ selectedUser?.lastName }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-3">
+            <span class="text-muted small">Email Address</span>
+            <strong>{{ selectedUser?.email }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-3">
+            <span class="text-muted small">Phone Number</span>
+            <strong>{{ selectedUser?.phone || 'Not provided' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-3">
+            <span class="text-muted small">Role</span>
+            <span class="badge bg-primary">{{ selectedUser?.role }}</span>
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button class="btn btn-outline-danger me-2" (click)="deleteUser(selectedUser)">
+            <i class="bi bi-trash-fill me-1"></i> Delete Patient
+          </button>
+          <button class="btn btn-secondary" (click)="closeUserModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View Doctor Modal (Displays ALL User data WITH Profile) -->
+<div class="modal fade show d-block bg-dark bg-opacity-50" tabindex="-1" *ngIf="showDoctorModal">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header bg-success text-white border-0 py-3 d-flex justify-content-between align-items-center">
+        <h5 class="modal-title fw-bold"><i class="bi bi-hospital me-2"></i> Doctor Full Details (User & Profile)</h5>
+        <button type="button" class="btn-close btn-close-white ms-0" (click)="closeDoctorModal()"></button>
+      </div>
+      <div class="modal-body p-4">
+        
+        <!-- Header Info -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <img [src]="getDocPhoto(selectedDoctor?.profilePhoto)" alt="Doctor photo" class="rounded-circle border shadow-sm" width="80" height="80" style="object-fit: cover;">
+          <div>
+            <h4 class="fw-bold mb-0">Dr. {{ selectedDoctor?.user?.firstName }} {{ selectedDoctor?.user?.lastName }}</h4>
+            <span class="text-muted small">{{ selectedDoctor?.user?.email }}</span><br>
+            <span class="badge bg-success-subtle text-success mt-1 me-2">{{ selectedDoctor?.specialization || 'General Practice' }}</span>
+            <span class="badge" [class.bg-success]="selectedDoctor?.activeStatus !== 'BLACKLISTED'" [class.bg-danger]="selectedDoctor?.activeStatus === 'BLACKLISTED'">
+              {{ selectedDoctor?.activeStatus === 'BLACKLISTED' ? 'BLACKLISTED' : 'ACTIVE' }}
+            </span>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-primary mb-3"><i class="bi bi-person-lines-fill me-1"></i> User Account Details</h6>
+        <div class="list-group list-group-flush rounded-3 border mb-4">
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">User ID</span>
+            <strong class="font-monospace">#{{ selectedDoctor?.user?.id }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">First Name</span>
+            <strong>{{ selectedDoctor?.user?.firstName }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Last Name</span>
+            <strong>{{ selectedDoctor?.user?.lastName }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Email Address</span>
+            <strong>{{ selectedDoctor?.user?.email }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Phone Number</span>
+            <strong>{{ selectedDoctor?.user?.phone || 'Not provided' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">System Role</span>
+            <span class="badge bg-success">{{ selectedDoctor?.user?.role || 'DOCTOR' }}</span>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-success mb-3"><i class="bi bi-patch-check-fill me-1"></i> Doctor Profile Information</h6>
+        <div class="list-group list-group-flush rounded-3 border mb-4">
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Profile ID</span>
+            <strong class="font-monospace">#{{ selectedDoctor?.id || 'N/A' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Specialization</span>
+            <strong>{{ selectedDoctor?.specialization || 'Not provided' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Qualification</span>
+            <strong>{{ selectedDoctor?.qualification || 'Not provided' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Years of Experience</span>
+            <strong>{{ selectedDoctor?.experience ? selectedDoctor?.experience + ' Years' : 'Not provided' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Hospital / Clinic Affiliation</span>
+            <strong>{{ selectedDoctor?.hospitalClinic || 'Not provided' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Consultation Fee</span>
+            <strong class="text-success">{{ selectedDoctor?.consultationFee ? '₹' + selectedDoctor?.consultationFee : 'Not set' }}</strong>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Medical License Number</span>
+            <code class="text-dark">{{ selectedDoctor?.medicalLicenseNumber || 'Not provided' }}</code>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Verification Status</span>
+            <span class="badge bg-info">{{ selectedDoctor?.status || 'PENDING' }}</span>
+          </div>
+          <div class="list-group-item d-flex justify-content-between py-2.5">
+            <span class="text-muted small">Active Account Status</span>
+            <span class="badge" [class.bg-success]="selectedDoctor?.activeStatus !== 'BLACKLISTED'" [class.bg-danger]="selectedDoctor?.activeStatus === 'BLACKLISTED'">
+              {{ selectedDoctor?.activeStatus === 'BLACKLISTED' ? 'BLACKLISTED' : 'ACTIVE' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-between align-items-center">
+          <div>
+            <a *ngIf="selectedDoctor?.certificate" [href]="getDocCert(selectedDoctor?.certificate)" target="_blank" class="btn btn-outline-info">
+              <i class="bi bi-file-earmark-pdf me-1"></i> View License Document
+            </a>
+          </div>
+          <div class="d-flex gap-2">
+            <button *ngIf="selectedDoctor?.activeStatus !== 'BLACKLISTED'" class="btn btn-warning" (click)="blacklistDoctor(selectedDoctor)">
+              <i class="bi bi-slash-circle me-1"></i> Blacklist Doctor
+            </button>
+            <button *ngIf="selectedDoctor?.activeStatus === 'BLACKLISTED'" class="btn btn-success" (click)="unblacklistDoctor(selectedDoctor)">
+              <i class="bi bi-check-circle me-1"></i> Unblacklist Doctor
+            </button>
+            <button class="btn btn-danger" (click)="deleteDoctor(selectedDoctor)">
+              <i class="bi bi-trash-fill me-1"></i> Delete Doctor
+            </button>
+            <button class="btn btn-secondary" (click)="closeDoctorModal()">Close</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

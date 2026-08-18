@@ -233,6 +233,10 @@ export class Doctor implements OnInit {
     this.router.navigate(['/chat', prescriptionId]);
   }
 
+  openChatByAppointment(appointmentId: number) {
+    this.router.navigate(['/chat', appointmentId]);
+  }
+
   downloadPrescription(pres: any) {
     if (!pres) return;
     const filename = `Prescription_${pres.patient.firstName}_Rx#${pres.id}.txt`;

@@ -39,7 +39,8 @@ export class Chat implements OnInit, OnDestroy, AfterViewChecked {
     this.currentUserRole = this.userService.getRole() || '';
     this.currentUserName = this.userService.getFirstName() || 'You';
 
-    this.prescriptionId = +this.route.snapshot.paramMap.get('prescriptionId')!;
+    const paramId = this.route.snapshot.paramMap.get('appointmentId') || this.route.snapshot.paramMap.get('prescriptionId');
+    this.prescriptionId = paramId ? +paramId : 0;
 
     this.loadMessages();
 
@@ -195,13 +196,15 @@ export class Chat implements OnInit, OnDestroy, AfterViewChecked {
         return;
       }
     }
-    // Fallback: use prescription info
+    // Fallback: use appointment or prescription info
     if (messages.length > 0) {
       const firstMsg = messages[0];
-      if (this.currentUserRole === 'PATIENT' && firstMsg.prescription?.doctor) {
-        this.otherPartyName = `Dr. ${firstMsg.prescription.doctor.firstName} ${firstMsg.prescription.doctor.lastName}`;
-      } else if (this.currentUserRole === 'DOCTOR' && firstMsg.prescription?.patient) {
-        this.otherPartyName = `${firstMsg.prescription.patient.firstName} ${firstMsg.prescription.patient.lastName}`;
+      if (this.currentUserRole === 'PATIENT') {
+        const doc = firstMsg.appointment?.doctor || firstMsg.prescription?.doctor;
+        if (doc) this.otherPartyName = `Dr. ${doc.firstName} ${doc.lastName}`;
+      } else if (this.currentUserRole === 'DOCTOR') {
+        const pat = firstMsg.appointment?.patient || firstMsg.prescription?.patient;
+        if (pat) this.otherPartyName = `${pat.firstName} ${pat.lastName}`;
       }
     }
   }

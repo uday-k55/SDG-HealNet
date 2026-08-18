@@ -194,4 +194,8 @@ Thank you for choosing HealNet!
   openChat(prescriptionId: number) {
     this.router.navigate(['/chat', prescriptionId]);
   }
+
+  openChatByAppointment(appointmentId: number) {
+    this.router.navigate(['/chat', appointmentId]);
+  }
 }

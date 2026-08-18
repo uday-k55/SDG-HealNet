@@ -171,6 +171,9 @@
                         <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" (click)="joinCall(appt.id)">
                           <i class="bi bi-camera-video-fill"></i> Join Call
                         </button>
+                        <button *ngIf="appt.status === 'CONFIRMED' && appt.paymentStatus === 'PAID'" class="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1" (click)="openChatByAppointment(appt.id)">
+                          <i class="bi bi-chat-dots-fill"></i> Chat
+                        </button>
 
                         <!-- If Rejected -->
                         <span *ngIf="appt.status === 'REJECTED'" class="text-danger small d-inline-flex align-items-center gap-1">
