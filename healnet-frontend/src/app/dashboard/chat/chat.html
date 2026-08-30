@@ -1,0 +1,95 @@
+<!-- Chat Page -->
+<div class="chat-page">
+
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <button class="back-btn" (click)="goBack()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <div class="header-info">
+      <div class="header-avatar">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      <div class="header-text">
+        <h2>{{ otherPartyName || 'Chat' }}</h2>
+        <span class="chat-subtitle">Prescription #{{ prescriptionId }}</span>
+      </div>
+    </div>
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span class="status-text">Active</span>
+    </div>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="messages-area" #messagesContainer>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loading-spinner"></div>
+      <p>Loading conversation...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!isLoading && messages.length === 0">
+      <div class="empty-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <h3>No messages yet</h3>
+      <p>Start the conversation by sending a message below</p>
+    </div>
+
+    <!-- Messages List -->
+    <ng-container *ngFor="let msg of messages; let i = index">
+
+      <!-- Date Separator -->
+      <div class="date-separator" *ngIf="shouldShowDateSeparator(i)">
+        <span>{{ formatDate(msg.sentAt) }}</span>
+      </div>
+
+      <!-- Message Bubble -->
+      <div class="message-row" [class.my-message]="isMyMessage(msg)" [class.other-message]="!isMyMessage(msg)">
+        <div class="message-bubble">
+          <div class="message-sender" *ngIf="!isMyMessage(msg)">
+            {{ getSenderDisplayName(msg) }}
+          </div>
+          <div class="message-content">{{ msg.content }}</div>
+          <div class="message-time">{{ formatTime(msg.sentAt) }}</div>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-area">
+    <div class="input-wrapper">
+      <textarea
+        [(ngModel)]="newMessage"
+        (keydown)="onKeyDown($event)"
+        placeholder="Type your message..."
+        rows="1"
+        [disabled]="isSending"
+        id="chat-input"
+      ></textarea>
+      <button
+        class="send-btn"
+        (click)="sendMessage()"
+        [disabled]="isSending || !newMessage.trim()"
+        id="send-button"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</div>
