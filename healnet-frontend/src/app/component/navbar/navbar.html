@@ -1,0 +1,93 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm py-3">
+  <div class="container">
+
+    <!-- Logo -->
+    <a class="navbar-brand d-flex align-items-center" routerLink="/">
+      <img src="heallogo.png" alt="HealNet Logo" width="70" height="70" class="me-2">
+      <span class="fw-bold text-primary fs-2">
+        Heal<span class="text-secondary">Net</span>
+      </span>
+    </a>
+
+    <!-- Mobile Toggler -->
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navbar Content -->
+    <div class="collapse navbar-collapse" id="navbarContent">
+
+      <!-- Center Links -->
+      <ul class="navbar-nav mx-auto gap-lg-2">
+
+        <li class="nav-item">
+          <a class="nav-link px-3 py-2 rounded"
+             routerLink=""
+             routerLinkActive="active-nav"
+             [routerLinkActiveOptions]="{exact:true}">
+             Home
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3 py-2 rounded"
+             routerLink="services"
+             routerLinkActive="active-nav">
+             Services
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3 py-2 rounded"
+             routerLink="doctors"
+             routerLinkActive="active-nav">
+             Doctors
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3 py-2 rounded"
+             routerLink="about"
+             routerLinkActive="active-nav">
+             About Us
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link px-3 py-2 rounded"
+             routerLink="contact"
+             routerLinkActive="active-nav">
+             Contact
+          </a>
+        </li>
+
+      </ul>
+
+      <!-- Right Buttons -->
+      <div class="d-flex gap-2 align-items-center">
+        @if (isLoggedIn()) {
+          <span class="me-2 text-dark">Hello, <strong>{{ getUserName() }}</strong></span>
+          <a [routerLink]="getDashboardLink()" class="btn btn-outline-primary px-4">
+            Dashboard
+          </a>
+          <button (click)="logout()" class="btn btn-danger px-4">
+            Logout
+          </button>
+        } @else {
+          <a routerLink="/login" class="btn btn-outline-primary px-4">
+            Login
+          </a>
+
+          <a routerLink="/register" class="btn btn-primary px-4">
+            Register
+          </a>
+        }
+      </div>
+
+    </div>
+  </div>
+</nav>
