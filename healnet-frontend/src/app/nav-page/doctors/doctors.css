@@ -1,0 +1,16 @@
+.doctor-card-hover {
+  transition: transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
+}
+
+.doctor-card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.tracking-wider {
+  letter-spacing: 0.06em;
+}
+
+.bg-light-subtle {
+  background-color: #fcfcfc;
+}

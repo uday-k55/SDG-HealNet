@@ -1,0 +1,83 @@
+<div class="login-container">
+
+  <!-- Left Side -->
+  <div class="login-left">
+    <img
+      src="healnet.png"
+      alt="HealNet logo"
+      class="login-image"
+    />
+
+    <h1>HealNet</h1>
+    <p>Your Trusted Telemedicine Platform</p>
+  </div>
+
+  <!-- Right Side -->
+  <div class="login-right">
+
+    <div class="login-card">
+
+      <h2>Welcome Back</h2>
+      <p class="subtitle">Login to your account</p>
+
+      <!-- Login Form -->
+      <form (ngSubmit)="login()">
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label for="email">Email Address</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="Email"
+            required
+          >
+        </div>
+
+        <!-- Password -->
+        <div class="mb-3">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Password"
+            required
+          >
+        </div>
+
+        <!-- Remember + Forgot -->
+        <div class="d-flex justify-content-between mb-3">
+          <div>
+            <input
+              type="checkbox"
+              name="rememberMe"
+              id="rememberMe"
+            >
+            <label for="rememberMe">Remember Me</label>
+          </div>
+
+          <a routerLink="/forgot-password">Forgot Password?</a>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn login-btn w-100" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Logging in...' : 'Login' }}
+        </button>
+
+        <!-- Register Link -->
+        <div class="register-link">
+          Don't have an account?
+          <a routerLink="/register">Register</a>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

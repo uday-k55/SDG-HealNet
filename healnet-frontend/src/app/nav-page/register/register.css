@@ -1,0 +1,115 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+.register-container{
+    display:flex;
+    min-height:100vh;
+    font-family:'Segoe UI', sans-serif;
+}
+/* LEFT SIDE (REGISTER - same as login-left) */
+.register-left {
+  flex: 1;
+  background: linear-gradient(135deg, #2b7cff, #00c2a8);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.register-image {
+  width: 120px;
+  height: 120px;
+  margin-bottom: 20px;
+  object-fit: contain;
+}
+
+.register-left h1 {
+  font-size: 36px;
+  margin: 10px 0;
+}
+
+.register-left p {
+  font-size: 16px;
+  opacity: 0.9;
+}
+
+/* Right Section */
+.register-right{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#f5f9ff;
+    padding:20px;
+}
+
+.register-card{
+    width:550px;
+    background:white;
+    padding:35px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+.register-card h2{
+    text-align:center;
+    color:#0d6efd;
+}
+
+.subtitle{
+    text-align:center;
+    color:gray;
+    margin-bottom:25px;
+}
+
+.form-control,
+.form-select{
+    padding:12px;
+    border-radius:8px;
+}
+
+.register-btn{
+    background:#0d6efd;
+    color:white;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+}
+
+.register-btn:hover{
+    background:#0b5ed7;
+}
+
+.login-link{
+    text-align:center;
+    margin-top:20px;
+}
+
+.login-link a{
+    color:#0d6efd;
+    text-decoration:none;
+    font-weight:600;
+}
+
+/* Responsive */
+@media(max-width:768px){
+
+    .register-container{
+        flex-direction:column;
+    }
+
+    .register-left{
+        min-height:280px;
+    }
+
+    .register-card{
+        width:100%;
+    }
+}

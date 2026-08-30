@@ -1,0 +1,96 @@
+/* Hero Section */
+.hero-bg {
+  background: linear-gradient(135deg, #0d6efd 0%, #4f8cff 100%);
+}
+
+.fw-extrabold {
+  font-weight: 800;
+}
+
+.max-w-lg {
+  max-width: 650px;
+}
+
+/* Form Card */
+.form-control-healnet {
+  border-radius: 12px;
+  padding: 12px 15px;
+  border: 1px solid #dee2e6;
+  transition: all 0.3s ease;
+}
+
+.form-control-healnet:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+/* Custom Button */
+.btn-primary-healnet {
+  background: #0d6efd;
+  border: none;
+  color: white;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 12px 28px;
+  transition: all 0.3s ease;
+}
+
+.btn-primary-healnet:hover {
+  background: #0b5ed7;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(13, 110, 253, 0.2);
+}
+
+/* Contact Info Cards */
+.text-muted-custom {
+  color: #6c757d;
+}
+
+.bg-primary.bg-opacity-10 {
+  transition: all 0.3s ease;
+}
+
+.bg-primary.bg-opacity-10:hover {
+  transform: scale(1.05);
+  background-color: rgba(13, 110, 253, 0.15) !important;
+}
+
+/* Map Card */
+.map-simulation {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+/* Floating Animation */
+.animate-bounce {
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%,20%,50%,80%,100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Section Cards */
+.bg-light.rounded-4 {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .display-5 {
+    font-size: 2rem;
+  }
+
+  .map-simulation {
+    height: 220px !important;
+  }
+}

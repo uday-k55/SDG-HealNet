@@ -1,0 +1,127 @@
+<!-- Header Section -->
+    <section class="bg-primary text-white py-5 text-center hero-bg">
+      <div class="container py-3">
+        <h1 class="display-5 fw-extrabold mb-2">Contact Us</h1>
+        <p class="lead mb-0 max-w-lg mx-auto opacity-90">Have questions? We are here to help you 24/7.</p>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-5 bg-white">
+      <div class="container py-3">
+        <div class="row g-5">
+          <!-- Contact Form -->
+          <div class="col-lg-7">
+            <div class="p-4 bg-light rounded-4 border">
+              <h3 class="fw-bold mb-4">Send us a Message</h3>
+              <form> <!-- (submit)="onSubmitForm($event)"-->
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-500">Full Name</label>
+                    <input type="text" 
+                           class="form-control form-control-healnet" 
+                           placeholder="Enter your name" 
+                           
+                           name="name" 
+                           required>/*[(ngModel)]="formName" */
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label fw-500">Email Address</label>
+                    <input type="email" 
+                           class="form-control form-control-healnet" 
+                           placeholder="Enter email address" 
+                           
+                           name="email" 
+                           required>/*[(ngModel)]="formEmail" */
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label fw-500">Phone Number</label>
+                    <input type="tel" 
+                           class="form-control form-control-healnet" 
+                           placeholder="Enter phone number" 
+                           
+                           name="phone" 
+                           required>/*[(ngModel)]="formPhone" */
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label fw-500">Your Message</label>
+                    <textarea class="form-control form-control-healnet" 
+                              rows="5" 
+                              placeholder="Write your concerns here..." 
+                              
+                              name="message" 
+                              required></textarea>/*[(ngModel)]="formMessage" */
+                  </div>
+                  <div class="col-md-12 text-end mt-4">
+                    <button type="submit" class="btn btn-primary-healnet px-5">Send Message</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Contact Details and Map -->
+          <div class="col-lg-5">
+            <h3 class="fw-bold mb-4">Office Information</h3>
+            
+            <div class="mb-4 d-flex align-items-start gap-3">
+              <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; flex-shrink: 0;">
+                <i class="bi bi-geo-alt-fill fs-5"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">Office Location</h6>
+                <p class="text-muted-custom mb-0" style="font-size: 0.9rem;">
+                  101 Healthcare City, Kottayam, Kerala 686001, India
+                </p>
+              </div>
+            </div>
+
+            <div class="mb-4 d-flex align-items-start gap-3">
+              <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; flex-shrink: 0;">
+                <i class="bi bi-telephone-fill fs-5"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">Phone Helpline</h6>
+                <p class="text-muted-custom mb-0" style="font-size: 0.9rem;">
+                  +91 9876543210<br>
+                  Monday - Saturday (09:00 AM - 08:00 PM)
+                </p>
+              </div>
+            </div>
+
+            <div class="mb-4 d-flex align-items-start gap-3">
+              <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; flex-shrink: 0;">
+                <i class="bi bi-envelope-fill fs-5"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">Email Inquiries</h6>
+                <p class="text-muted-custom mb-0" style="font-size: 0.9rem;">
+                  support&#64;healnet.com<br>
+                  info&#64;healnet.com
+                </p>
+              </div>
+            </div>
+
+            <!-- Simulated Google Map Section -->
+            <div class="mt-5">
+              <h5 class="fw-bold mb-3">Google Map Location</h5>
+              <div class="map-simulation rounded-4 overflow-hidden position-relative border" style="height: 250px;">
+                <div class="bg-dark text-white h-100 w-100 d-flex flex-column align-items-center justify-content-center text-center p-3" 
+                     style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;">
+                  <i class="bi bi-pin-map-fill text-danger fs-1 mb-2 animate-bounce"></i>
+                  <h6 class="fw-bold m-0">HealNet Corporate Headquarters</h6>
+                  <span class="text-xs text-muted mt-1">40.7128° N, 74.0060° W</span>
+                  <div class="mt-3">
+                    <span class="badge bg-secondary p-2">Latitude: 40.7128</span>
+                    <span class="badge bg-secondary p-2 ms-2">Longitude: -74.0060</span>
+                  </div>
+                  <div class="position-absolute bottom-0 w-100 bg-black bg-opacity-40 py-1 text-center" style="font-size: 0.75rem;">
+                    📍 Simulated Interactive Map View
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
