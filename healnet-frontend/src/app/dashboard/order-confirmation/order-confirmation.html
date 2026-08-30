@@ -1,0 +1,70 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 text-center">
+      
+      <div class="card border-0 shadow-lg p-5 rounded-4" *ngIf="!isLoading; else loader">
+        <!-- Success Animation/Icon -->
+        <div class="success-icon-wrap mb-4">
+          <div class="success-icon-bg bg-success-subtle text-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+            <i class="bi bi-check-circle-fill" style="font-size: 3rem;"></i>
+          </div>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-2">Payment Successful!</h2>
+        <p class="text-muted mb-4">Your appointment consultation fee has been paid successfully.</p>
+
+        <!-- Receipt / Details card -->
+        <div class="bg-light p-4 rounded-3 text-start mb-4 border">
+          <h6 class="fw-bold mb-3 text-secondary uppercase tracking-wider text-xs">Appointment Details</h6>
+          
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Doctor:</span>
+            <strong class="text-dark small">Dr. {{ appointment?.doctor?.firstName }} {{ appointment?.doctor?.lastName }}</strong>
+          </div>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Date & Time:</span>
+            <strong class="text-dark small">{{ appointment?.appointmentTime | date:'medium' }}</strong>
+          </div>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Consultation Fee:</span>
+            <strong class="text-dark small">₹{{ appointment?.consultationFee || 500 }}</strong>
+          </div>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted small">Payment Status:</span>
+            <span class="badge bg-success">PAID</span>
+          </div>
+
+          <hr class="my-3">
+
+          <div class="d-flex justify-content-between">
+            <span class="text-muted small">Transaction Ref:</span>
+            <code class="text-dark small">TXN-{{ appointment?.id }}987F</code>
+          </div>
+        </div>
+
+        <!-- Call to Actions -->
+        <div class="d-flex flex-column gap-2">
+          <a routerLink="/dashboard/patient" class="btn btn-primary btn-lg py-3 rounded-3 fw-bold">
+            Go to My Appointments
+          </a>
+          <p class="text-muted small mt-2">
+            You can now join the call when the doctor starts the meeting room.
+          </p>
+        </div>
+      </div>
+
+      <ng-template #loader>
+        <div class="card border-0 shadow-lg p-5 rounded-4 text-center">
+          <div class="spinner-border text-success" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="text-muted mt-3 mb-0">Confirming your consultation details...</p>
+        </div>
+      </ng-template>
+
+    </div>
+  </div>
+</div>

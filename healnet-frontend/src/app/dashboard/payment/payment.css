@@ -1,0 +1,27 @@
+.nav-pills .nav-link {
+  color: #555;
+  background-color: transparent;
+  transition: all 0.2s ease-in-out;
+}
+
+.nav-pills .nav-link.active {
+  background-color: #003366 !important;
+  color: #fff !important;
+}
+
+.nav-pills .nav-link:hover:not(.active) {
+  background-color: #e9ecef;
+}
+
+.form-control:focus {
+  border-color: #00a9e0;
+  box-shadow: 0 0 0 0.25rem rgba(0, 169, 224, 0.15);
+}
+
+.input-group-text {
+  color: #888;
+}
+
+.card {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}

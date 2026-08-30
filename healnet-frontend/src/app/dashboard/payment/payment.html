@@ -1,0 +1,139 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      
+      <!-- SBI Secure Gateway Header -->
+      <div class="card border-0 shadow-lg overflow-hidden rounded-4 mb-4">
+        <div class="bg-primary text-white p-4" style="background: linear-gradient(135deg, #003366 0%, #00a9e0 100%) !important;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <!-- SBI Logo -->
+            <div class="d-flex align-items-center gap-2">
+              <div style="width: 32px; height: 32px; background-color: #00BFFF; border-radius: 50%; position: relative; display: inline-block;">
+                <div style="width: 12px; height: 12px; background-color: #003366; border-radius: 50%; position: absolute; top: 10px; left: 10px;"></div>
+                <div style="width: 4px; height: 12px; background-color: #003366; position: absolute; bottom: 0; left: 14px;"></div>
+              </div>
+              <span class="fw-bold tracking-wide">SBI</span>
+            </div>
+            
+            <span class="fs-5 fw-light text-white-50">×</span>
+            
+            <!-- HealNet Logo Placeholder -->
+            <div class="d-flex align-items-center gap-2">
+              <img src="heallogo.png" alt="HealNet" height="30" onerror="this.style.display='none'">
+              <span class="fw-bold">HealNet</span>
+            </div>
+          </div>
+          <h4 class="mb-1 fw-bold">SBI Secure Payment Gateway</h4>
+          <p class="mb-0 text-white-50 small">Secure Demo Payment Portal • Powered by State Bank of India (Demo)</p>
+        </div>
+
+        <!-- Security Warning Alert -->
+        <div class="alert alert-info border-0 rounded-0 m-0 d-flex gap-2 align-items-start px-4 py-3" style="background-color: #f0f7ff; color: #0056b3;">
+          <i class="bi bi-shield-lock-fill fs-4 text-primary"></i>
+          <div>
+            <strong class="d-block mb-1">Secure Demo Gateway</strong>
+            <small>This is a secure demo payment page for project demonstration purposes only. No real payment will be processed or credentials stored.</small>
+          </div>
+        </div>
+
+        <div class="card-body p-4" *ngIf="!isLoadingAppointment; else loader">
+          <!-- Summary Header -->
+          <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-light mb-4 border">
+            <div>
+              <span class="text-muted small d-block">Consultation with</span>
+              <strong class="text-dark">Dr. {{ appointment?.doctor?.firstName }} {{ appointment?.doctor?.lastName }}</strong>
+            </div>
+            <div class="text-end">
+              <span class="text-muted small d-block">Amount Due</span>
+              <strong class="fs-4 text-primary">₹{{ appointment?.consultationFee || 500 }}</strong>
+            </div>
+          </div>
+
+          <!-- Payment Tabs -->
+          <div class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4 border">
+            <button class="nav-link py-2.5 rounded-2 d-flex align-items-center justify-content-center gap-2"
+                    [class.active]="activeMethod === 'card'"
+                    [class.bg-primary]="activeMethod === 'card'"
+                    (click)="selectMethod('card')"
+                    [disabled]="isProcessing">
+              <i class="bi bi-credit-card"></i> Card Payment
+            </button>
+            <button class="nav-link py-2.5 rounded-2 d-flex align-items-center justify-content-center gap-2"
+                    [class.active]="activeMethod === 'upi'"
+                    [class.bg-primary]="activeMethod === 'upi'"
+                    (click)="selectMethod('upi')"
+                    [disabled]="isProcessing">
+              <i class="bi bi-phone"></i> UPI Payment
+            </button>
+          </div>
+
+          <!-- Card Payment Form -->
+          <div *ngIf="activeMethod === 'card'">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">Cardholder Name</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" placeholder="John Doe" [(ngModel)]="cardholderName" [disabled]="isProcessing">
+              </div>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">Card Number</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-credit-card-2-front"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" placeholder="1234 5678 9012 3456" [(ngModel)]="cardNumber" [disabled]="isProcessing">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-6 mb-4">
+                <label class="form-label small fw-semibold text-muted">Expiry Date</label>
+                <input type="text" class="form-control text-center" placeholder="MM/YY" [(ngModel)]="expiryDate" [disabled]="isProcessing">
+              </div>
+              <div class="col-6 mb-4">
+                <label class="form-label small fw-semibold text-muted">CVV</label>
+                <input type="password" class="form-control text-center" placeholder="•••" maxlength="3" [(ngModel)]="cvv" [disabled]="isProcessing">
+              </div>
+            </div>
+          </div>
+
+          <!-- UPI Payment Form -->
+          <div *ngIf="activeMethod === 'upi'" class="mb-4">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold text-muted">UPI ID</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-qr-code-scan"></i></span>
+                <input type="text" class="form-control border-start-0 ps-0" placeholder="demo@upi" [(ngModel)]="upiId" [disabled]="isProcessing">
+              </div>
+              <div class="form-text text-muted mt-1 small">Enter any mock address, e.g., <code>healnet@sbi</code> or <code>demo@upi</code>.</div>
+            </div>
+          </div>
+
+          <!-- Submit Button / Loader -->
+          <button class="btn btn-primary w-100 py-3 rounded-3 fw-bold d-flex align-items-center justify-content-center gap-2 mb-2"
+                  style="background-color: #003366; border: none;"
+                  (click)="submitPayment()"
+                  [disabled]="isProcessing">
+            <span *ngIf="isProcessing" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            <i *ngIf="!isProcessing" class="bi bi-lock-fill"></i>
+            {{ isProcessing ? 'Processing Securely...' : 'Pay ₹' + (appointment?.consultationFee || 500) + ' Now' }}
+          </button>
+          
+          <div class="text-center text-muted mt-3" style="font-size: 0.75rem;">
+            <i class="bi bi-shield-check text-success"></i> PCI-DSS Compliant Demo Environment
+          </div>
+        </div>
+
+        <ng-template #loader>
+          <div class="card-body text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-3 mb-0">Fetching secure payment credentials...</p>
+          </div>
+        </ng-template>
+      </div>
+
+    </div>
+  </div>
+</div>
